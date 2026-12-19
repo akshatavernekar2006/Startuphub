@@ -12,7 +12,10 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body className="flex min-h-screen flex-col bg-[#090d16] text-slate-100 antialiased selection:bg-indigo-500 selection:text-white">
+      <body
+        suppressHydrationWarning
+        className="flex min-h-screen flex-col bg-[#090d16] text-slate-100 antialiased selection:bg-indigo-500 selection:text-white"
+      >
         {/* Global state wrapping navigation and page routes */}
         <AppProvider>
           <Suspense fallback={null}>
