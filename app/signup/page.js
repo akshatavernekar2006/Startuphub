@@ -7,46 +7,69 @@ import { useApp } from "@/context/AppContext";
 
 export default function SignupPage() {
   const router = useRouter();
-  const { login } = useApp();
+  const { signUp } = useApp();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState("Founder");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    login({
-      id: `usr_${Date.now()}`,
-      name: name || "New Founder",
-      email: email || "user@example.com",
-      role: role,
-      startupId: "hyperflow"
-    });
-    router.push("/dashboard");
+    setError("");
+    setLoading(true);
+
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters long.");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      // 1. Register user with Firebase Auth
+      await signUp(email, password, name);
+      router.push("/dashboard");
+    } catch (err) {
+      console.error("Signup failed:", err);
+      if (err.code === "auth/email-already-in-use") {
+        setError("An account with this email already exists.");
+      } else {
+        setError(err.message || "Failed to create account.");
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div className="flex min-h-[75vh] items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
-      <div className="w-full max-w-md space-y-8 rounded-2xl border border-slate-800 bg-[#0d131f]/80 p-8 shadow-2xl backdrop-blur-sm">
+      <div className="w-full max-w-md space-y-6 rounded-2xl border border-slate-800 bg-[#0d131f]/90 p-8 shadow-2xl backdrop-blur-sm">
         <div className="text-center">
           <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white font-bold">
             S
           </div>
           <h2 className="mt-4 text-2xl font-bold tracking-tight text-white">
-            Join the StartupHub Community
+            Create an Account
           </h2>
           <p className="mt-1 text-xs text-slate-400">
-            Discover breakout products or list your venture for investment.
+            Registered securely with Firebase Auth
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-8 space-y-4">
+        {error && (
+          <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="text-xs font-medium text-slate-300">Full Name</label>
             <input
               type="text"
               required
-              placeholder="e.g. Maya Lin"
+              placeholder="e.g. Alex Rivera"
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-900/80 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
@@ -58,7 +81,7 @@ export default function SignupPage() {
             <input
               type="email"
               required
-              placeholder="maya@company.com"
+              placeholder="alex@hyperflow.dev"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-900/80 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
@@ -66,23 +89,23 @@ export default function SignupPage() {
           </div>
 
           <div>
-            <label className="text-xs font-medium text-slate-300">I am joining as a:</label>
-            <select
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-slate-200 focus:border-indigo-500 focus:outline-none"
-            >
-              <option value="Founder">Founder (Building a Startup)</option>
-              <option value="Investor">Investor / Angel</option>
-              <option value="JobSeeker">Job Seeker / Student</option>
-            </select>
+            <label className="text-xs font-medium text-slate-300">Password (min 6 characters)</label>
+            <input
+              type="password"
+              required
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-900/80 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            />
           </div>
 
           <button
             type="submit"
-            className="w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white shadow-md hover:bg-indigo-500 transition"
+            disabled={loading}
+            className="w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white shadow-md hover:bg-indigo-500 transition disabled:opacity-50"
           >
-            Create Free Account
+            {loading ? "Creating Account..." : "Sign Up with Firebase"}
           </button>
         </form>
 
