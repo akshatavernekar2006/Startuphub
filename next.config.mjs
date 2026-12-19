@@ -1,16 +1,12 @@
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
-  },
+  serverExternalPackages: [
+    "@langchain/core",
+    "@langchain/google-genai",
+    "langsmith",
+    "ws"
+  ]
 };
 
 export default nextConfig;

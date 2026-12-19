@@ -1,8 +1,9 @@
 "use client";
-
+import TechNewsWidget from "@/components/TechNewsWidget";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useApp } from "@/context/AppContext";
+import { useApp } from "../context/AppContext";
+
 import StartupCard from "@/components/StartupCard";
 import SearchBar from "@/components/SearchBar";
 
@@ -94,7 +95,10 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 3. Featured Startups Grid */}
+      {/* 3. Live Tech News */}
+      <TechNewsWidget />
+
+      {/* 4. Featured Startups Grid */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between mb-8">
           <div>
@@ -125,7 +129,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4. Founder CTA Banner */}
+      {/* 5. Founder CTA Banner */}
       <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
         <div className="relative overflow-hidden rounded-2xl border border-indigo-500/20 bg-gradient-to-r from-indigo-950/40 via-purple-950/30 to-slate-900/40 p-8 text-center sm:p-12">
           <h3 className="text-2xl font-bold text-white sm:text-3xl">
